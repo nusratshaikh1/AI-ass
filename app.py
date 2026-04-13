@@ -1,111 +1,72 @@
 import streamlit as st
-import random
 
 # ---------------- PAGE SETUP ----------------
-st.set_page_config(page_title="AI Study Assistant", page_icon="📚")
+st.set_page_config(page_title="Hijab Store", layout="wide")
 
-st.title("📚 AI Study Assistant (Pure Streamlit)")
-st.write("Offline • No API • No extra libraries")
+st.title("Hijab Store")
+st.write("Simple shopping app built with Streamlit")
+
+# ---------------- PRODUCTS ----------------
+products = [
+    {"name": "Pashmina Hijab", "price": 240},
+    {"name": "Cotton Hijab", "price": 240},
+    {"name": "Silk Hijab", "price": 240},
+    {"name": "Lace Hijab", "price": 240},
+]
+
+# ---------------- SESSION STATE ----------------
+if "cart" not in st.session_state:
+    st.session_state.cart = []
 
 # ---------------- MENU ----------------
 menu = st.sidebar.selectbox(
-    "Choose Feature",
-    ["Ask Question", "Summarize Notes", "Generate MCQs"]
+    "Navigation",
+    ["View Products", "Cart"]
 )
 
-# ---------------- FEATURE 1: Q&A ----------------
-def simple_qa(question):
-    q = question.lower()
+# ---------------- VIEW PRODUCTS ----------------
+if menu == "View Products":
+    st.header("Products")
 
-    if "python" in q:
-        return "Python is a high-level programming language used in AI, web development, and data science."
-    elif "dbms" in q or "database" in q:
-        return "DBMS is software that manages databases and allows users to store, retrieve, and update data."
-    elif "ai" in q:
-        return "Artificial Intelligence allows machines to learn and make decisions like humans."
-    elif "network" in q:
-        return "A network connects computers to share data and resources."
-    elif "software" in q:
-        return "Software is a set of instructions that tells a computer what to do."
+    for product in products:
+        col1, col2, col3 = st.columns([3, 1, 1])
+
+        with col1:
+            st.subheader(product["name"])
+            st.write(f"Price: ₹{product['price']}")
+
+        with col2:
+            qty = st.number_input(
+                f"Qty ({product['name']})",
+                min_value=1,
+                max_value=10,
+                key=product["name"]
+            )
+
+        with col3:
+            if st.button("Add", key=product["name"] + "_btn"):
+                st.session_state.cart.append({
+                    "name": product["name"],
+                    "price": product["price"],
+                    "qty": qty
+                })
+                st.success(f"{product['name']} added to cart")
+
+# ---------------- CART ----------------
+if menu == "Cart":
+    st.header("Your Cart")
+
+    if len(st.session_state.cart) == 0:
+        st.write("Cart is empty")
     else:
-        return "I don't know this yet, but I'm learning! 😊"
+        total = 0
 
+        for item in st.session_state.cart:
+            st.write(f"{item['name']} | Qty: {item['qty']} | ₹{item['price'] * item['qty']}")
+            total += item["price"] * item["qty"]
 
-if menu == "Ask Question":
-    st.header("❓ Ask Question")
+        st.subheader(f"Total: ₹{total}")
 
-    question = st.text_input("Enter your question")
-
-    if st.button("Get Answer"):
-        if question:
-            st.success(simple_qa(question))
-        else:
-            st.warning("Please enter a question")
-
-
-# ---------------- FEATURE 2: SUMMARIZER ----------------
-def summarize_text(text):
-    sentences = text.split(".")
-    
-    summary = ""
-    count = 0
-
-    for s in sentences:
-        if len(s.strip()) > 20:
-            summary += s.strip() + ". "
-            count += 1
-        if count == 2:
-            break
-
-    if summary == "":
-        return "Not enough content to summarize."
-    return summary
-
-
-if menu == "Summarize Notes":
-    st.header("📝 Summarize Notes")
-
-    text = st.text_area("Paste your notes")
-
-    if st.button("Summarize"):
-        if text:
-            st.success(summarize_text(text))
-        else:
-            st.warning("Please enter notes")
-
-
-# ---------------- FEATURE 3: MCQ GENERATOR ----------------
-def generate_mcqs(topic, n):
-    questions = [
-        f"What is {topic}?",
-        f"Which is a feature of {topic}?",
-        f"Why is {topic} important?",
-        f"Which field uses {topic}?",
-    ]
-
-    options = ["A", "B", "C", "D"]
-    output = ""
-
-    for i in range(n):
-        q = random.choice(questions)
-        output += f"\nQ{i+1}. {q}\n"
-
-        for opt in options:
-            output += f"{opt}. Option {opt}\n"
-
-        output += f"Answer: {random.choice(options)}\n"
-
-    return output
-
-
-if menu == "Generate MCQs":
-    st.header("🧠 MCQ Generator")
-
-    topic = st.text_input("Enter topic")
-    num = st.slider("Number of questions", 1, 10, 5)
-
-    if st.button("Generate"):
-        if topic:
-            st.text(generate_mcqs(topic, num))
-        else:
-            st.warning("Please enter a topic")
+        if st.button("Checkout"):
+            st.success("Order placed successfully!")
+            st.session_state.cart = []
